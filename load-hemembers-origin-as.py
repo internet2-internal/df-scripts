@@ -2,7 +2,7 @@
 
 import json, csv, os, sys
 
-api_key = "ZI6NN2fzYAo3Mi3V"
+api_key = "<<insert your API key here>>"
 
 #
 # Get all of the hemembers (index and names)
