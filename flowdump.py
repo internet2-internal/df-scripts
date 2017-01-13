@@ -1,3 +1,5 @@
+#!/usr/local/bin/python
+
 import csv, ijson, urllib2
 
 def loadapikey(key='deepfield.key'):
@@ -77,14 +79,28 @@ def flowwrite(columns, data, myfile='output.csv'):
         wr.writerows(data)
 
 def main(args):
-    parser = argparse.ArgumentParser()
-    parser.add_argument('-i','--ip', help='IP address to search for')
-    parser.add_argument('-t','--timestamp', help='timestamp')
-    parser.add_argument('-f','--file', help='File to read IPs from')
-    parser.add_argument('-w','--write', help='File to write results to')
+    
+    """Called when running flowdump.py as a script"""
+    
+    parser = argparse.ArgumentParser(description='Query the Deepfield flowdump context for all flows related to given IP address(es).  Prints to stdout if no write argument is given.', epilog='Example: flowdump.py -i 192.0.2.2 -t 2017-01-01T12-00:2017-01-01T12-15 -w output.csv')
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('-i','--ip', help='IP address to search for')
+    group.add_argument('-r','--read', help='Read IPs from file. One IP per line')
+    parser.add_argument('-t','--timestamp', help='timestamp.  If using a relative timestamp, call as -t=-15min:', default='-15min:')
+    parser.add_argument('-w','--write', help='Write results to file')
     args = parser.parse_args()
-    ips = [args.ip]
+    if args.ip is not None:
+        ips = [args.ip]
+    if args.read is not None:
+        ips = loadip(args.read)
+    if args.write is not None:
+        columns, data = flowquery(ips,args.timestamp)
+        flowwrite(columns, data, args.write)
+    if args.write is None:
+        columns, data = flowquery(ips,args.timestamp)
+        print tabulate(data, headers=columns)
     
 if __name__ == '__main__':
     import sys, argparse
+    from tabulate import tabulate
     main(sys.argv)
