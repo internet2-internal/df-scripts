@@ -1,6 +1,11 @@
-#!/usr/local/bin/python
+#!/usr/bin/env python
 
-import csv, ijson, urllib2
+import argparse
+import csv
+import ijson
+import sys
+import urllib2
+from tabulate import tabulate
 
 def loadapikey(key='deepfield.key'):
     """Load api_key from file"""
@@ -101,6 +106,4 @@ def main(args):
         print tabulate(data, headers=columns)
     
 if __name__ == '__main__':
-    import sys, argparse
-    from tabulate import tabulate
     main(sys.argv)
