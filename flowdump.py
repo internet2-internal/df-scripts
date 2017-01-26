@@ -3,14 +3,18 @@
 import argparse
 import csv
 import ijson
+import os
 import sys
 import urllib2
 from tabulate import tabulate
 
 def loadapikey(key='deepfield.key'):
-    """Load api_key from file"""
-    with open(key) as f:
-        api_key = f.readline().rstrip()
+    """Load api_key from env or file"""
+    if os.environ.get('DEEPFIELD_API_KEY') is not None:
+        api_key = os.environ['DEEPFIELD_API_KEY']
+    else:
+        with open(key) as f:
+            api_key = f.readline().rstrip()
     return api_key
 
 def loadip(myfile='ip.csv'):
@@ -41,9 +45,10 @@ def flowquery( ips, timestamp='-15min:', api_key=loadapikey() ):
     
     for ip in ips:
         for flow in ['src','dst']:
-            url = 'https://internet2-2.deepfield.net/cube/flowdump.json?api_key=' + api_key + '&d=timestamp,addr.src,port.src,addr.dst,port.dst,protocol,tcpflags&s=timestamp(' + timestamp + ')&a=timestep(auto)&slice=addr.' + flow + '(' + str(ip) + ')'
-            
-            print 'Querying data for ' + ip + ' (' + flow + '), timestamp = ' + timestamp
+            ip_local = str(ip)
+            url = 'https://internet2-2.deepfield.net/cube/flowdump.json?api_key={0}&d=timestamp,addr.src,port.src,addr.dst,port.dst,protocol,tcpflags&s=timestamp({1})&a=timestep(auto)&slice=addr.{2}({3})'.format(api_key, timestamp, flow, ip_local)
+
+            print 'Querying data for {0} ({1}), timestamp = {2}'.format(ip_local, flow, timestamp)
             page = urllib2.urlopen(url)
             f = open(filename, 'w')
             f.write(page.read())
