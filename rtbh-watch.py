@@ -1,23 +1,127 @@
 #!/usr/bin/env python
 
+import argparse
 import csv
+import datetime
+import smtplib
 import subprocess
+import sys
+from email.mime.text import MIMEText
+from filecmp import cmp as fcmp
+from shutil import copy2
+from tabulate import tabulate
 
-def birdquery( comms, myfile='routes.csv' ):
-	query = 'show route where (' + comms + ')~bgp_community'
+ts = '{:%Y-%m-%d_%H-%M-%S}'.format(datetime.datetime.now())
+
+def update_routes( comms, myfile=ts+'_routes.csv' ):
+	
+	"""Query bird to obtain blackhole routes"""
+	
+	if fcmp('latest_routes.csv','current_routes.csv') is False:
+		copy2('latest_routes.csv','current_routes.csv')
+	
+	query = 'show route where bgp_community ~ [{0}]'.format(comms)
+	
 	route = subprocess.Popen((['sudo','birdc','-r',query]), stdout=subprocess.PIPE)
 	output = subprocess.Popen(('sed', 's| \* | |g'), stdin=route.stdout, stdout=subprocess.PIPE)
 	output2 = subprocess.Popen(('grep','unreachable'), stdin=output.stdout, stdout=subprocess.PIPE)
 	final = subprocess.check_output(('tr','-s','[:blank:]',','), stdin=output2.stdout)
-	f = open(myfile, 'w')
-	f.write(final)
-	f.close()
-
-	with open(myfile, 'rb') as f:
+	with open(myfile, 'w') as f:
+		f.write(final)
+	with open('latest_routes.csv','w') as f:
+		f.write(final)
+		
+def diff_routes():
+	
+	"""diff the current routes with the last set of routes
+	and print tables of advertised and withdrawn routes"""
+	
+	with open('latest_routes.csv','rb') as f:
 		reader = csv.reader(f)
-		for row in reader:
-			if row[0] != '':
-				print row[0], row[7]
-              
+		latest = list(reader)
+	with open('current_routes.csv','rb') as f:
+		reader = csv.reader(f)
+		current = list(reader)
+	advertised = [x for x in latest if x not in current]
+	withdrawn = [x for x in current if x not in latest]
+	return print_table(advertised), print_table(withdrawn)
+
+def all_routes():
+	
+	"""print all current blackhole routes"""
+	
+	with open('current_routes.csv','rb') as f:
+		reader = csv.reader(f)
+		current = list(reader)
+	return print_table(current)
+
+def print_table(data):
+	
+	"""print nested list as a table"""
+	
+	table = []
+	for row in data:
+		if row[0] != '':
+			table.append([row[0], row[7].translate(None, '[]?i')])
+	table.sort(lambda x,y: cmp(x[0],y[0]))
+	table.sort(lambda x,y: cmp(x[1],y[1]))
+	return tabulate(table,['IP prefix','ASN'])
+
+def mail(diff=False,all=False):
+	
+	"""email blackhole routes to recipient"""
+	text = ''
+	if diff is True:
+		mail_adv, mail_with = diff_routes()
+		text += '\nNewly advertised blackhole routes:\n\n{0}\n\nWithdrawn blackhole routes:\n\n{1}'.format(mail_adv, mail_with)
+	if all is True:
+		mail_all = all_routes()
+		text += '\n\nAll current blackhole routes:\n\n{0}'.format(mail_all)
+
+	if text == '':
+		print 'No data to email.  Exiting...'
+		return
+	
+	msg = MIMEText(text)
+	msg['Subject'] = 'Blackhole routes advertised on the Internet2 network'
+	msg['From'] = 'knewell@email.arizona.edu'
+	msg['To'] = 'knewell@internet2.edu'
+	
+	s = smtplib.SMTP('smtpgate.email.arizona.edu')
+	s.sendmail('knewell@email.arizona.edu', ['knewell@internet2.edu'], msg.as_string())
+	s.quit()
+
+def main(args):
+
+	"""Called when running rtbh-watch.py as a script"""
+	
+	parser = argparse.ArgumentParser(description='Query the bird daemon for blackhole routes.  Print output to screen or email results.', epilog='Example: python rtbh-watch.py -e me@example.com')
+	group = parser.add_mutually_exclusive_group(required=True)
+	group.add_argument('-s','--screen', help='Print results to screen', action='store_const', const=True)
+	group.add_argument('-e','--email', help='Email results to email address')
+	group.add_argument('-u','--update', help='Update the local files from bird', action='store_const', const=True)
+	parser.add_argument('-c','--comm', help='communities to search for.  Defaults to (11537,911),(11164,53666),(65535,666)', default='(11537,911),(11164,53666),(65535,666)')
+	group2 = parser.add_argument_group(description='You need to pass one or both of the following flags')
+	group2.add_argument('-d','--diff', help='Print which routes have changed', action='store_const', const=True)
+	group2.add_argument('-a','--all-routes', help='Print all blackhole routes', action='store_const', const=True)
+	args = parser.parse_args()
+	
+	if args.update is True:
+		update_routes(args.comm)
+
+	if args.screen is True:
+		if args.diff is True:
+			advertised,withdrawn = diff_routes()
+			print '\nNewly advertised blackhole routes:\n'
+			print advertised
+			print '\nWithdrawn blackhole routes:\n'
+			print withdrawn
+		if args.all_routes is True:
+			print '\nAll current blackhole routes:\n'
+			print all_routes()
+			
+	if args.email is not None:
+		mail(args.diff,args.all_routes)
+	
 if __name__ == '__main__':
-	birdquery('11537,911')
+	main(sys.argv)
