@@ -94,7 +94,7 @@ def mail(diff=False,all=False):
 	if all is True:
 		mail_all = all_routes()
 		text += '\n\nAll current blackhole routes:\n\n{0}'.format(mail_all)
-	print text
+	
 	if text == '':
 		print 'No data to email.  Exiting...'
 		return
