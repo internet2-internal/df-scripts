@@ -12,13 +12,14 @@ from shutil import copy2
 from tabulate import tabulate
 
 ts = '{:%Y-%m-%d_%H-%M-%S}'.format(datetime.datetime.now())
+wd = '/home/knewell/cron/'
 
-def update_routes( comms, myfile=ts+'_routes.csv' ):
+def update_routes( comms, myfile=wd+ts+'_routes.csv' ):
 	
 	"""Query bird to obtain blackhole routes"""
 	
-	if fcmp('latest_routes.csv','current_routes.csv') is False:
-		copy2('latest_routes.csv','current_routes.csv')
+	if fcmp(wd+'latest_routes.csv',wd+'current_routes.csv') is False:
+		copy2(wd+'latest_routes.csv',wd+'current_routes.csv')
 	
 	query = 'show route where bgp_community ~ [{0}]'.format(comms)
 	
@@ -28,7 +29,7 @@ def update_routes( comms, myfile=ts+'_routes.csv' ):
 	final = subprocess.check_output(('tr','-s','[:blank:]',','), stdin=output2.stdout)
 	with open(myfile, 'w') as f:
 		f.write(final)
-	with open('latest_routes.csv','w') as f:
+	with open(wd+'latest_routes.csv','w') as f:
 		f.write(final)
 		
 def diff_routes():
@@ -36,24 +37,39 @@ def diff_routes():
 	"""diff the current routes with the last set of routes
 	and print tables of advertised and withdrawn routes"""
 	
-	with open('latest_routes.csv','rb') as f:
+	with open(wd+'latest_routes.csv','rb') as f:
 		reader = csv.reader(f)
 		latest = list(reader)
-	with open('current_routes.csv','rb') as f:
+	with open(wd+'current_routes.csv','rb') as f:
 		reader = csv.reader(f)
 		current = list(reader)
+	print latest
+	latest = sort_table(latest)
+	print latest
+	current = sort_table(current)
 	advertised = [x for x in latest if x not in current]
 	withdrawn = [x for x in current if x not in latest]
-	return print_table(advertised), print_table(withdrawn)
+	return tabulate(advertised,['IP prefix','ASN']), tabulate(withdrawn,['IP prefix','ASN'])
 
 def all_routes():
 	
 	"""print all current blackhole routes"""
 	
-	with open('current_routes.csv','rb') as f:
+	with open(wd+'latest_routes.csv','rb') as f:
 		reader = csv.reader(f)
 		current = list(reader)
 	return print_table(current)
+	
+def sort_table(data):
+	
+	"""sort list and remove entries with no first value"""
+	table = []
+	for row in data:
+		if row[0] != '':
+			table.append([row[0], row[7].translate(None, '[]?i')])
+	table.sort(lambda x,y: cmp(x[0],y[0]))
+	table.sort(lambda x,y: cmp(x[1],y[1]))
+	return table
 
 def print_table(data):
 	
@@ -82,13 +98,16 @@ def mail(diff=False,all=False):
 		print 'No data to email.  Exiting...'
 		return
 	
+	mailfrom = 'knewell@internet2.edu'
+    rcptto = 'knewell@internet2.edu'
+	
 	msg = MIMEText(text)
 	msg['Subject'] = 'Blackhole routes advertised on the Internet2 network'
-	msg['From'] = 'knewell@email.arizona.edu'
-	msg['To'] = 'knewell@internet2.edu'
+	msg['From'] = mailfrom
+	msg['To'] = rcptto
 	
-	s = smtplib.SMTP('smtpgate.email.arizona.edu')
-	s.sendmail('knewell@email.arizona.edu', ['knewell@internet2.edu'], msg.as_string())
+	s = smtplib.SMTP('smtp.internet2.edu')
+	s.sendmail(mailfrom, [rcptto], msg.as_string())
 	s.quit()
 
 def main(args):
