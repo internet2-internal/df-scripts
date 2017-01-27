@@ -12,7 +12,7 @@ from shutil import copy2
 from tabulate import tabulate
 
 ts = '{:%Y-%m-%d_%H-%M-%S}'.format(datetime.datetime.now())
-wd = '/home/knewell/cron/'
+wd = '/Users/knewell/cron/'
 
 def update_routes( comms, myfile=wd+ts+'_routes.csv' ):
 	
@@ -43,10 +43,10 @@ def diff_routes():
 	with open(wd+'current_routes.csv','rb') as f:
 		reader = csv.reader(f)
 		current = list(reader)
-	print latest
+
 	latest = sort_table(latest)
-	print latest
 	current = sort_table(current)
+
 	advertised = [x for x in latest if x not in current]
 	withdrawn = [x for x in current if x not in latest]
 	return tabulate(advertised,['IP prefix','ASN']), tabulate(withdrawn,['IP prefix','ASN'])
@@ -97,9 +97,9 @@ def mail(diff=False,all=False):
 	if text == '':
 		print 'No data to email.  Exiting...'
 		return
-	
+		
 	mailfrom = 'knewell@internet2.edu'
-    rcptto = 'knewell@internet2.edu'
+	rcptto = 'knewell@internet2.edu'
 	
 	msg = MIMEText(text)
 	msg['Subject'] = 'Blackhole routes advertised on the Internet2 network'
