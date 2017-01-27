@@ -49,7 +49,7 @@ def diff_routes():
 
 	advertised = [x for x in latest if x not in current]
 	withdrawn = [x for x in current if x not in latest]
-	return tabulate(advertised,['IP prefix','ASN']), tabulate(withdrawn,['IP prefix','ASN'])
+	return advertised,withdrawn
 
 def all_routes():
 	
@@ -89,15 +89,16 @@ def mail(diff=False,all=False):
 	text = ''
 	if diff is True:
 		mail_adv, mail_with = diff_routes()
-		text += '\nNewly advertised blackhole routes:\n\n{0}\n\nWithdrawn blackhole routes:\n\n{1}'.format(mail_adv, mail_with)
+		if mail_adv != [] or mail_with != []:
+			text += '\nNewly advertised blackhole routes:\n\n{0}\n\nWithdrawn blackhole routes:\n\n{1}'.format(tabulate(mail_adv,['IP prefix','ASN']), tabulate(mail_with,['IP prefix','ASN']))
 	if all is True:
 		mail_all = all_routes()
 		text += '\n\nAll current blackhole routes:\n\n{0}'.format(mail_all)
-
+	print text
 	if text == '':
 		print 'No data to email.  Exiting...'
 		return
-		
+	
 	mailfrom = 'knewell@internet2.edu'
 	rcptto = 'knewell@internet2.edu'
 	
@@ -132,9 +133,9 @@ def main(args):
 		if args.diff is True:
 			advertised,withdrawn = diff_routes()
 			print '\nNewly advertised blackhole routes:\n'
-			print advertised
+			print tabulate(advertised,['IP Prefix','ASN'])
 			print '\nWithdrawn blackhole routes:\n'
-			print withdrawn
+			print tabulate(withdrawn,['IP Prefix','ASN'])
 		if args.all_routes is True:
 			print '\nAll current blackhole routes:\n'
 			print all_routes()
