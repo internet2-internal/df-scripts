@@ -57,11 +57,12 @@ def all_routes(wd):
 	with open(wd+'latest_routes.csv','rb') as f:
 		reader = csv.reader(f)
 		current = list(reader)
-	return print_table(current)
+	return sort_table(current)
 	
 def sort_table(data):
 	
 	"""sort list and remove entries with no first value"""
+
 	table = []
 	for row in data:
 		if row[0] != '':
@@ -70,29 +71,27 @@ def sort_table(data):
 	table.sort(lambda x,y: cmp(x[1],y[1]))
 	return table
 
-def print_table(data):
-	
-	"""print nested list as a table"""
-	
-	table = []
-	for row in data:
-		if row[0] != '':
-			table.append([row[0], row[7].translate(None, '[]?i')])
-	table.sort(lambda x,y: cmp(x[0],y[0]))
-	table.sort(lambda x,y: cmp(x[1],y[1]))
-	return tabulate(table,['IP prefix','ASN'])
-
 def mail(wd,mailfrom,rcptto,smtp_server,diff=False,all=False):
 	
 	"""email blackhole routes to recipient"""
+
 	text = ''
 	if diff is True:
 		mail_adv, mail_with = diff_routes(wd)
-		if mail_adv != [] or mail_with != []:
-			text += '\nNewly advertised blackhole routes:\n\n{0}\n\nWithdrawn blackhole routes:\n\n{1}'.format(tabulate(mail_adv,['IP prefix','ASN']), tabulate(mail_with,['IP prefix','ASN']))
+		adv = []
+		for row in mail_adv:
+			adv.append([row[0], row[1], 'http://bgp.he.net/{0}'.format(row[1])])
+		withdrawn = []
+		for row in mail_with:
+			withdrawn.append([row[0], row[1], 'http://bgp.he.net/{0}'.format(row[1])])
+		if adv != [] or mail_with != []:
+			text += '\nNewly advertised blackhole routes:\n\n{0}\n\nWithdrawn blackhole routes:\n\n{1}'.format(tabulate(adv,['IP prefix','ASN','Link to ASN Info']), tabulate(withdrawn,['IP prefix','ASN','Link to ASN Info']))
 	if all is True:
 		mail_all = all_routes(wd)
-		text += '\n\nAll current blackhole routes:\n\n{0}'.format(mail_all)
+		allroutes = []
+		for row in mail_all:
+			allroutes.append([row[0], row[1], 'http://bgp.he.net/{0}'.format(row[1])])
+		text += '\n\nAll current blackhole routes:\n\n{0}'.format(tabulate(allroutes,['IP Prefix','ASN','Link to ASN Info']))
 	
 	if text == '':
 		print 'No data to email.  Exiting...'
@@ -148,7 +147,7 @@ def main(args):
 			print tabulate(withdrawn,['IP Prefix','ASN'])
 		if args.all_routes is True:
 			print '\nAll current blackhole routes:\n'
-			print all_routes(wd)
+			print tabulate(all_routes(wd),['IP Prefix','ASN'])
 			
 	if args.email is True:
 		mail(wd,mailfrom,rcptto,smtp_server,args.diff,args.all_routes)
