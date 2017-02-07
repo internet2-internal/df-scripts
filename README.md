@@ -5,5 +5,10 @@ Install requirements
 
 You must store your Deepfield API Key in the file deepfield.key
 
+## Query flowdump context  
 Run code  
 ```python flowdump.py -h```
+
+## Blackhole monitoring
+Copy rtbh-watch.ini.default to rtbh-watch.ini and update appropriately  
+```python rtbh-watch.py -h```
