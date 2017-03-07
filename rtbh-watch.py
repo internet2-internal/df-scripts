@@ -69,7 +69,7 @@ def sort_table(data):
 		if row[0] != '':
 			table.append([row[0], row[3], row[7].translate(None, '[]?i')])
 	table.sort(lambda x,y: cmp(x[0],y[0]))
-	table.sort(lambda x,y: cmp(x[1],y[1]))
+	table.sort(lambda x,y: cmp(x[2],y[2]))
 	return table
 
 def mail(wd,mailfrom,rcptto,smtp_server,diff=False,all=False):
