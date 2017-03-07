@@ -23,9 +23,10 @@ def update_routes( comms, wd, ts ):
 	query = 'show route where bgp_community ~ [{0}]'.format(comms)
 	
 	route = subprocess.Popen((['sudo','birdc','-r',query]), stdout=subprocess.PIPE)
-	output = subprocess.Popen(('sed', 's| \* | |g'), stdin=route.stdout, stdout=subprocess.PIPE)
-	output2 = subprocess.Popen(('grep','unreachable'), stdin=output.stdout, stdout=subprocess.PIPE)
-	final = subprocess.check_output(('tr','-s','[:blank:]',','), stdin=output2.stdout)
+	output = subprocess.Popen(('grep', '\*'), stdin=route.stdout, stdout=subprocess.PIPE)
+	output2 = subprocess.Popen(('sed', 's| \* | |g'), stdin=output.stdout, stdout=subprocess.PIPE)
+	output3 = subprocess.Popen(('grep','unreachable'), stdin=output2.stdout, stdout=subprocess.PIPE)
+	final = subprocess.check_output(('tr','-s','[:blank:]',','), stdin=output3.stdout)
 	with open(myfile, 'w') as f:
 		f.write(final)
 	with open(wd+'latest_routes.csv','w') as f:
@@ -66,7 +67,7 @@ def sort_table(data):
 	table = []
 	for row in data:
 		if row[0] != '':
-			table.append([row[0], row[7].translate(None, '[]?i')])
+			table.append([row[0], row[3], row[7].translate(None, '[]?i')])
 	table.sort(lambda x,y: cmp(x[0],y[0]))
 	table.sort(lambda x,y: cmp(x[1],y[1]))
 	return table
@@ -85,13 +86,13 @@ def mail(wd,mailfrom,rcptto,smtp_server,diff=False,all=False):
 		for row in mail_with:
 			withdrawn.append([row[0], row[1], 'http://bgp.he.net/{0}'.format(row[1])])
 		if adv != [] or mail_with != []:
-			text += '\nNewly advertised blackhole routes:\n\n{0}\n\nWithdrawn blackhole routes:\n\n{1}'.format(tabulate(adv,['IP prefix','ASN','Link to ASN Info']), tabulate(withdrawn,['IP prefix','ASN','Link to ASN Info']))
+			text += '\nNewly advertised blackhole routes:\n\n{0}\n\nWithdrawn blackhole routes:\n\n{1}'.format(tabulate(adv,['IP prefix','Date Advertised','ASN','Link to ASN Info']), tabulate(withdrawn,['IP prefix','Date Advertised','ASN','Link to ASN Info']))
 	if all is True:
 		mail_all = all_routes(wd)
 		allroutes = []
 		for row in mail_all:
 			allroutes.append([row[0], row[1], 'http://bgp.he.net/{0}'.format(row[1])])
-		text += '\n\nAll current blackhole routes:\n\n{0}'.format(tabulate(allroutes,['IP Prefix','ASN','Link to ASN Info']))
+		text += '\n\nAll current blackhole routes:\n\n{0}'.format(tabulate(allroutes,['IP Prefix','Date Advertised','ASN','Link to ASN Info']))
 	
 	if text == '':
 		print 'No data to email.  Exiting...'
@@ -142,12 +143,12 @@ def main(args):
 		if args.diff is True:
 			advertised,withdrawn = diff_routes(wd)
 			print '\nNewly advertised blackhole routes:\n'
-			print tabulate(advertised,['IP Prefix','ASN'])
+			print tabulate(advertised,['IP Prefix','Date Advertised','ASN'])
 			print '\nWithdrawn blackhole routes:\n'
-			print tabulate(withdrawn,['IP Prefix','ASN'])
+			print tabulate(withdrawn,['IP Prefix','Date Advertised','ASN'])
 		if args.all_routes is True:
 			print '\nAll current blackhole routes:\n'
-			print tabulate(all_routes(wd),['IP Prefix','ASN'])
+			print tabulate(all_routes(wd),['IP Prefix','Date Advertised','ASN'])
 			
 	if args.email is True:
 		mail(wd,mailfrom,rcptto,smtp_server,args.diff,args.all_routes)
