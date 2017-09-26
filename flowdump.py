@@ -46,7 +46,7 @@ def flowquery( ips, timestamp='-15min:', api_key=loadapikey() ):
     for ip in ips:
         for flow in ['src','dst']:
             ip_local = str(ip)
-            url = 'https://internet2-2.deepfield.net/cube/flowdump.json?api_key={0}&d=timestamp,addr.src,port.src,addr.dst,port.dst,protocol,tcpflags&s=timestamp({1})&a=timestep(auto)&slice=addr.{2}({3})'.format(api_key, timestamp, flow, ip_local)
+            url = 'https://internet2-2.deepfield.net/cube/flowdump.json?api_key={0}&d=timestamp,addr.src,port.src,addr.dst,port.dst,protocol,tcpflags,interfaces.input,interfaces.output&s=timestamp({1})&a=timestep(auto)&slice=addr.{2}({3})'.format(api_key, timestamp, flow, ip_local)
 
             print 'Querying data for {0} ({1}), timestamp = {2}'.format(ip_local, flow, timestamp)
             page = urllib2.urlopen(url)
