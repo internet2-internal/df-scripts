@@ -1,13 +1,13 @@
 # Deepfield scripts
 
-Suggest you use virtualenv
-```virtualenv env```
-```source env/bin/activate```
+Suggest you use virtualenv  
+```virtualenv env```  
+```source env/bin/activate```  
 
 Install requirements  
 ```pip install -r requirements```
 
-You must store your Deepfield API Key in the file deepfield.key
+You must store your Deepfield API Key in the file deepfield.key or environment variable `DEEPFIELD_API_KEY`
 
 ## Query flowdump context  
 Run code  
