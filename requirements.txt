@@ -1,2 +1,4 @@
+argparse
+ConfigParser
 ijson
 tabulate

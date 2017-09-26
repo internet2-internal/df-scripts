@@ -1,5 +1,9 @@
 # Deepfield scripts
 
+Suggest you use virtualenv
+```virtualenv env```
+```source env/bin/activate```
+
 Install requirements  
 ```pip install -r requirements```
 
