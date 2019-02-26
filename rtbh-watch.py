@@ -43,7 +43,7 @@ def update_routes( comms, wd, ts ):
 			cidrs = matching_items(route, comms)
 			table = []
 			for (key, value) in cidrs.items():
-				table.append([key,datetime.datetime.fromtimestamp(value[0]).strftime('%Y-%m-%d'),value[1]])
+				table.append([key,datetime.datetime.fromtimestamp(value[0]).strftime('%Y-%m-%d'),'AS{}'.format(value[1])])
 
 			wr = csv.writer(f)
 			for row in table:
