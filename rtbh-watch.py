@@ -106,10 +106,10 @@ def mail(wd,mailfrom,rcptto,smtp_server,diff=False,all=False):
         mail_adv, mail_with = diff_routes(wd)
         adv = []
         for row in mail_adv:
-            adv.append([row[0], row[1], row[2], 'http://bgp.he.net/AS{0}'.format(row[2])])
+            adv.append([row[0], row[1], row[2], 'http://bgp.he.net/{0}'.format(row[2])])
         withdrawn = []
         for row in mail_with:
-            withdrawn.append([row[0], row[1], row[2], 'http://bgp.he.net/AS{0}'.format(row[2])])
+            withdrawn.append([row[0], row[1], row[2], 'http://bgp.he.net/{0}'.format(row[2])])
         if adv != [] or mail_with != []:
             text += '\nNewly advertised blackhole routes:\n\n{0}\n\nWithdrawn blackhole routes:\n\n{1}'.format(tabulate(adv,['IP prefix','Date Advertised','ASN','Link to ASN Info']), tabulate(withdrawn,['IP prefix','Date Advertised','ASN','Link to ASN Info']))
     if all is True:
