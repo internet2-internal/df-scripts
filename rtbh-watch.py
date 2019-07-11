@@ -21,7 +21,7 @@ def matching_items(data, community):
             age = subitem["age"]
             for attr in subitem["attrs"]:
                 for comm in community:
-                    if attr["type"] == 2 and attr["as_paths"] is not None:
+                    if attr["type"] == 2 and attr["as_paths"]:
                         origin_asn = attr["as_paths"][0]["asns"][-1]
                     if attr["type"] == 8 and comm in attr["communities"]:
                         result[key] = [age, origin_asn]
