@@ -49,7 +49,7 @@ def update_routes( comms, wd, ts ):
             for row in table:
                 wr.writerow(row)
 
-    copy2(wd+myfile,wd+'latest_routes.csv')
+    copy2(myfile,wd+'latest_routes.csv')
 
 def diff_routes(wd):
 
@@ -116,7 +116,7 @@ def mail(wd,mailfrom,rcptto,smtp_server,diff=False,all=False):
         mail_all = all_routes(wd)
         allroutes = []
         for row in mail_all:
-            allroutes.append([row[0], row[1], row[2], 'http://bgp.he.net/AS{0}'.format(row[2])])
+            allroutes.append([row[0], row[1], row[2], 'http://bgp.he.net/{0}'.format(row[2])])
         text += '\n\nAll current blackhole routes:\n\n{0}'.format(tabulate(allroutes,['IP Prefix','Date Advertised','ASN','Link to ASN Info']))
 
     if text == '':
