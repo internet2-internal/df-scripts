@@ -24,7 +24,7 @@ pull:
 
 build: $(GOBGP_TMPDIR)
 	docker build -t $(GOBGP_IMAGE) --build-arg GOBGP_TMPDIR=$(GOBGP_TMPDIR) --target gobgp -f Dockerfile .
-	docker build -t $(WATCH_IMAGE) --target rtbh-watch -f Dockerfile .
+	docker build -t $(WATCH_IMAGE) --build-arg GOBGP_TMPDIR=$(GOBGP_TMPDIR) --target rtbh-watch -f Dockerfile .
 
 push:
 	docker push $(GOBGP_IMAGE)
