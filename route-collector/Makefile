@@ -33,4 +33,24 @@ clean:
 	docker image rm $(GOBGP_IMAGE) || true
 	rm -fr $(GOBGP_TMPDIR)
 
-.PHONY: pull build push clean run
+CT_GOBGP?=rtbh-gobgp
+
+run: run-gobgpd run-rtbh-report
+
+run-gobgpd:
+	$(MAKE) stop
+	docker run -itd \
+		--name $(CT_GOBGP) \
+		--net=host \
+		$(GOBGP_IMAGE)
+
+run-rtbh-report:
+	docker run -it --rm \
+		--net=host \
+		$(WATCH_IMAGE) python /app/rtbh-watch.py --help
+
+stop:
+	docker stop $(CT_GOBGP) || true
+	docker rm $(CT_GOBGP) || true
+
+.PHONY: pull build push clean run run-gobgpd run-rtbh-watch stop
