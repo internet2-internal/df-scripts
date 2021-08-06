@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 import argparse
 import csv
@@ -56,10 +56,10 @@ def diff_routes(wd):
     """diff the current routes with the last set of routes
     and print tables of advertised and withdrawn routes"""
 
-    with open(wd+'latest_routes.csv','rb') as f:
+    with open(wd+'latest_routes.csv','r') as f:
         reader = csv.reader(f)
         latest = list(reader)
-    with open(wd+'current_routes.csv','rb') as f:
+    with open(wd+'current_routes.csv','r') as f:
         reader = csv.reader(f)
         current = list(reader)
 
@@ -74,7 +74,7 @@ def all_routes(wd):
 
     """print all current blackhole routes"""
 
-    with open(wd+'latest_routes.csv','rb') as f:
+    with open(wd+'latest_routes.csv','r') as f:
         reader = csv.reader(f)
         current = list(reader)
     return sort_table(current)
@@ -86,8 +86,8 @@ def sort_table(data):
     table = []
     for row in data:
         table.append([row[0], row[1], row[2]])
-    table.sort(lambda x,y: cmp(x[0],y[0]))
-    table.sort(lambda x,y: cmp(x[2],y[2]))
+    table.sort(key=lambda x: x[0])
+    table.sort(key=lambda x: x[2])
     return table
 
 def commplain(comm):
@@ -106,17 +106,17 @@ def mail(wd,mailfrom,rcptto,smtp_server,diff=False,all=False):
         mail_adv, mail_with = diff_routes(wd)
         adv = []
         for row in mail_adv:
-            adv.append([row[0], row[1], row[2], 'http://bgp.he.net/{0}'.format(row[2])])
+            adv.append([row[0], row[1], row[2], 'https://bgp.he.net/{0}'.format(row[2])])
         withdrawn = []
         for row in mail_with:
-            withdrawn.append([row[0], row[1], row[2], 'http://bgp.he.net/{0}'.format(row[2])])
+            withdrawn.append([row[0], row[1], row[2], 'https://bgp.he.net/{0}'.format(row[2])])
         if adv != [] or mail_with != []:
             text += '\nNewly advertised blackhole routes:\n\n{0}\n\nWithdrawn blackhole routes:\n\n{1}'.format(tabulate(adv,['IP prefix','Date Advertised','ASN','Link to ASN Info']), tabulate(withdrawn,['IP prefix','Date Advertised','ASN','Link to ASN Info']))
     if all is True:
         mail_all = all_routes(wd)
         allroutes = []
         for row in mail_all:
-            allroutes.append([row[0], row[1], row[2], 'http://bgp.he.net/{0}'.format(row[2])])
+            allroutes.append([row[0], row[1], row[2], 'https://bgp.he.net/{0}'.format(row[2])])
         text += '\n\nAll current blackhole routes:\n\n{0}'.format(tabulate(allroutes,['IP Prefix','Date Advertised','ASN','Link to ASN Info']))
 
     if text == '':
